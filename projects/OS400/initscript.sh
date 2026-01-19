@@ -145,10 +145,17 @@ canonicalize_path()
 
         R=
         IFSSAVE="${IFS}"
+        
+        # Split path into positional parameters with IFS set locally
+        # to avoid global IFS tampering
+        set -f  # Disable globbing to prevent wildcard expansion
         IFS="/"
+        set -- ${P}
+        IFS="${IFSSAVE}"
+        set +f  # Re-enable globbing
 
-        for C in ${P}
-        do      IFS="${IFSSAVE}"
+        for C in "$@"
+        do      
                 case "${C}" in
                 .)      ;;
                 ..)     R="$(expr "${R}" : '^\(.*/\)..*')"
@@ -159,7 +166,6 @@ canonicalize_path()
                 esac
         done
 
-        IFS="${IFSSAVE}"
         echo "/$(expr "${R}" : '^\(.*\)/')"
 }
 
